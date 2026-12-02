@@ -1,41 +1,72 @@
+
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import "./App.css";
 
-function Navbar() {
+function Navbar({ cartCount = 0 }) {
   const [showMenu, setShowMenu] = useState(false);
+
+  const closeMenu = () => setShowMenu(false);
 
   return (
     <nav className="navbar">
+
       {/* Logo */}
-      <h1 className="logo">U.S</h1>
+      <Link to="/" className="logo" onClick={closeMenu}>
+        U.S
+      </Link>
 
-      {/* Nav Links */}
+      {/* Hamburger */}
+      <i
+        className={`fa-solid ${showMenu ? "fa-xmark" : "fa-bars"} menu-icon`}
+        onClick={() => setShowMenu(!showMenu)}
+      ></i>
+
+      {/* Navigation */}
       <div className={`nav-links ${showMenu ? "active" : ""}`}>
-        <Link to="/home" onClick={() => setShowMenu(false)}>Home</Link>
-        <Link to="/about" onClick={() => setShowMenu(false)}>About</Link>
 
-        {/* NEW SECTION */}
-        <Link
-          to="/add-product"
-          className="add-product-btn"
-          onClick={() => setShowMenu(false)}
-        >
-          + Add Your Product
+        <Link to="/home" onClick={closeMenu}>
+          Home
         </Link>
+
+        <Link to="/products" onClick={closeMenu}>
+          Products
+        </Link>
+
+        <Link to="/about" onClick={closeMenu}>
+          About
+        </Link>
+
+        {/* Admin Dashboard */}
+        <Link
+          to="/admin"
+          className="add-product-btn"
+          onClick={closeMenu}
+        >
+          <i className="fa-solid fa-gauge"></i> Admin Dashboard
+        </Link>
+
+        <Link to="/cart" onClick={closeMenu}>
+          <i className="fa-solid fa-cart-shopping"></i>
+          Cart ({cartCount})
+        </Link>
+
+        <Link to="/login" onClick={closeMenu}>
+          Login
+        </Link>
+
+        <Link to="/signup" onClick={closeMenu}>
+          Signup
+        </Link>
+
       </div>
 
-      { /* Search */ }
+      {/* Search */}
       <div className="search-box">
-        <input type="text" placeholder="Search..." />
+        <input type="text" placeholder="Search products..." />
         <i className="fa-solid fa-magnifying-glass"></i>
       </div>
 
-      
-      <i
-        className="fa-solid fa-bars menu-icon"
-        onClick={() => setShowMenu(!showMenu)}
-      ></i>
     </nav>
   );
 }

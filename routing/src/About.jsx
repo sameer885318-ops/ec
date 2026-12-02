@@ -25,7 +25,7 @@ function About() {
 
       <h2>How to Use</h2>
       <ol>
-        <li>Go to the <Link to="/add-product">Add Product</Link> page to create a new product.</li>
+        <li>Go to the  page to create a new product.</li>
         <li>Fill in the product name, price, and upload an image.</li>
         <li>Click "Add" and see your product appear instantly on the Home page.</li>
         <li>To remove a product, click the "Delete" button under the product.</li>
