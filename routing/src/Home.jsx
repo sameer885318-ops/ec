@@ -3,10 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Home.css";
 
-const API_URL = (
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:3000"
-).replace(/\/+$/, "");
+const API_URL = "https://ec-backend-ytmz.onrender.com";
 
 function Home() {
   const [products, setProducts] = useState([]);
