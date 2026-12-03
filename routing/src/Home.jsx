@@ -3,6 +3,11 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Home.css";
 
+const API_URL = (
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:3000"
+).replace(/\/+$/, "");
+
 function Home() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -10,7 +15,6 @@ function Home() {
 
   const navigate = useNavigate();
 
-  // Fetch Products From Backend
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -18,31 +22,36 @@ function Home() {
         setError("");
 
         const response = await fetch(
-          "http://localhost:3000/api/products"
+          `${API_URL}/api/products`
         );
+
+        if (!response.ok) {
+          throw new Error(
+            `Server error: ${response.status}`
+          );
+        }
 
         const data = await response.json();
 
-        if (!response.ok || data.success === false) {
+        if (data.success === false) {
           throw new Error(
             data.message || "Failed to load products"
           );
         }
 
-        // Handle API Response
         const productList = Array.isArray(data)
           ? data
           : data.products || data.data || [];
 
-        setProducts(productList);
+        setProducts(
+          Array.isArray(productList) ? productList : []
+        );
 
       } catch (err) {
         console.error("Product Fetch Error:", err);
-
         setError(
           err.message || "Failed to load products"
         );
-
       } finally {
         setLoading(false);
       }
@@ -51,7 +60,6 @@ function Home() {
     fetchProducts();
   }, []);
 
-  // Open Product Details
   const handleBuyNow = (product) => {
     const productId = product._id || product.id;
 
@@ -65,27 +73,18 @@ function Home() {
 
   return (
     <div className="home-container">
-
       <div className="products-grid">
 
-        {/* Loading */}
-        {loading && (
-          <p>Loading products...</p>
-        )}
+        {loading && <p>Loading products...</p>}
 
-        {/* Error */}
         {!loading && error && (
-          <p className="error">
-            {error}
-          </p>
+          <p className="error">{error}</p>
         )}
 
-        {/* Empty Products */}
         {!loading && !error && products.length === 0 && (
           <p>No products added yet!</p>
         )}
 
-        {/* Product List */}
         {!loading &&
           !error &&
           products.map((product) => (
@@ -93,40 +92,26 @@ function Home() {
               className="product-card"
               key={product._id || product.id}
             >
-
-              {/* Product Image */}
               <img
                 loading="lazy"
-                src={
-                  product.image ||
-                  "/placeholder.png"
-                }
-                alt={
-                  product.name ||
-                  "Product"
-                }
+                src={product.image || "/placeholder.png"}
+                alt={product.name || "Product"}
                 onError={(e) => {
                   e.target.onerror = null;
                   e.target.src = "/placeholder.png";
                 }}
               />
 
-              {/* Product Name */}
               <h3>
                 {product.name || "Unnamed Product"}
               </h3>
 
-              {/* Product Price */}
-              <p>
-                Price: ₹{product.price ?? 0}
-              </p>
+              <p>Price: ₹{product.price ?? 0}</p>
 
-              {/* Product Quantity */}
               <p>
                 Quantity: {product.quantity ?? 0}
               </p>
 
-              {/* Buy Now Button */}
               <button
                 className="bye-now-button"
                 onClick={() => handleBuyNow(product)}
@@ -142,12 +127,9 @@ function Home() {
               >
                 Buy NOW
               </button>
-
             </div>
           ))}
-
       </div>
-
     </div>
   );
 }
