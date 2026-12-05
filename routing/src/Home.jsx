@@ -23,32 +23,28 @@ function Home() {
         );
 
         if (!response.ok) {
-          throw new Error(
-            `Server error: ${response.status}`
-          );
+          throw new Error(`Server Error: ${response.status}`);
         }
 
         const data = await response.json();
 
         if (data.success === false) {
-          throw new Error(
-            data.message || "Failed to load products"
-          );
+          throw new Error(data.message || "Products not found");
         }
 
         const productList = Array.isArray(data)
           ? data
           : data.products || data.data || [];
 
-        setProducts(
-          Array.isArray(productList) ? productList : []
-        );
+        if (!Array.isArray(productList)) {
+          throw new Error("Invalid product data");
+        }
+
+        setProducts(productList);
 
       } catch (err) {
         console.error("Product Fetch Error:", err);
-        setError(
-          err.message || "Failed to load products"
-        );
+        setError(err.message || "Failed to load products");
       } finally {
         setLoading(false);
       }
@@ -70,6 +66,8 @@ function Home() {
 
   return (
     <div className="home-container">
+      <h2>Our Products</h2>
+
       <div className="products-grid">
 
         {loading && <p>Loading products...</p>}
@@ -82,8 +80,7 @@ function Home() {
           <p>No products added yet!</p>
         )}
 
-        {!loading &&
-          !error &&
+        {!loading && !error &&
           products.map((product) => (
             <div
               className="product-card"
@@ -94,38 +91,26 @@ function Home() {
                 src={product.image || "/placeholder.png"}
                 alt={product.name || "Product"}
                 onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = "/placeholder.png";
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = "/placeholder.png";
                 }}
               />
 
-              <h3>
-                {product.name || "Unnamed Product"}
-              </h3>
+              <h3>{product.name || "Unnamed Product"}</h3>
 
               <p>Price: ₹{product.price ?? 0}</p>
 
-              <p>
-                Quantity: {product.quantity ?? 0}
-              </p>
+              <p>Quantity: {product.quantity ?? 0}</p>
 
               <button
                 className="bye-now-button"
                 onClick={() => handleBuyNow(product)}
-                style={{
-                  marginTop: "10px",
-                  padding: "8px 16px",
-                  cursor: "pointer",
-                  backgroundColor: "black",
-                  color: "white",
-                  borderRadius: "20px",
-                  border: "none"
-                }}
               >
                 Buy NOW
               </button>
             </div>
           ))}
+
       </div>
     </div>
   );

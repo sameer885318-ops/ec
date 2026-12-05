@@ -1,5 +1,5 @@
 
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useState } from "react";
 
 import "./App.css";
@@ -12,7 +12,7 @@ import About from "./About";
 // Admin Dashboard
 import Admin from "./pages/Admin";
 
-// Other pages
+// Other Pages
 import Cart from "./pages/Cart";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -25,15 +25,21 @@ function App() {
 
   return (
     <BrowserRouter>
+
       <Navbar cartCount={cart.length} />
 
       <Routes>
+
+        {/* Landing Page */}
         <Route path="/" element={<Page />} />
 
+        {/* Home Page */}
         <Route path="/home" element={<Home />} />
 
+        {/* Products */}
         <Route path="/products" element={<Products />} />
 
+        {/* Product Details */}
         <Route
           path="/product/:id"
           element={
@@ -44,6 +50,7 @@ function App() {
           }
         />
 
+        {/* Cart */}
         <Route
           path="/cart"
           element={
@@ -54,21 +61,32 @@ function App() {
           }
         />
 
+        {/* Checkout */}
         <Route
           path="/checkout"
           element={<Checkout cart={cart} />}
         />
 
+        {/* Login */}
         <Route path="/login" element={<Login />} />
 
+        {/* Signup */}
         <Route path="/signup" element={<Signup />} />
 
+        {/* About */}
         <Route path="/about" element={<About />} />
 
-        {/* Admin Dashboard */}
+        {/* Admin */}
         <Route path="/admin" element={<Admin />} />
 
+        {/* Unknown Route */}
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+
       </Routes>
+
     </BrowserRouter>
   );
 }
